@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stock Price Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #2e1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+      background: #3e1630;
+      border-radius: 16px;
+      padding: 40px;
+      width: 460px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+    }
+
+    h1 {
+      text-align: center;
+      color: #e2e2e2;
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8899aa;
+      font-size: 0.78rem;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      color: #8899aa;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="month"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #6b2050;
+      border-radius: 8px;
+      background: #6b2050;
+      color: #e2e2e2;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="month"]:focus {
+      border-color: #ff69b4;
+    }
+
+    input[type="text"]::placeholder { color: #556; }
+
+    .match-hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: #4ecca3;
+      padding-left: 2px;
+    }
+
+    .match-hint strong { color: #e2e2e2; }
+
+    .score-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .score-good { background: #1a3d2b; color: #4ecca3; }
+    .score-ok   { background: #3d3000; color: #f0c040; }
+    .score-low  { background: #3d0000; color: #ff6b6b; }
+
+    /* Exchange toggle */
+    .exchange-toggle {
+      display: flex;
+      gap: 10px;
+    }
+
+    .exchange-toggle input { display: none; }
+
+    .exchange-toggle label {
+      flex: 1;
+      text-align: center;
+      padding: 11px;
+      border-radius: 8px;
+      background: #6b2050;
+      color: #8899aa;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 0;
+    }
+
+    .exchange-toggle input:checked + label {
+      background: #e6c200;
+      color: #1a1a00;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      background: #ff69b4;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.5px;
+    }
+
+    .submit-btn:hover { background: #d4548f; }
+    .submit-btn:active { transform: scale(0.98); }
+
+    /* Result */
+    .results {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-header {
+      text-align: center;
+      color: #8899aa;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: -4px;
+    }
+
+    .price-cards {
+      display: flex;
+      gap: 12px;
+    }
+
+    .price-card {
+      flex: 1;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .price-card.current { background: #6b2050; }
+    .price-card.predicted { background: #1a3d2b; }
+
+    .price-card .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8899aa;
+      margin-bottom: 8px;
+    }
+
+    .price-card .value {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .price-card.current .value { color: #4dc3ff; }
+    .price-card.predicted .value { color: #4ecca3; }
+
+    .price-card .tag {
+      font-size: 0.72rem;
+      margin-top: 6px;
+      color: #8899aa;
+    }
+
+    .direction-up   { color: #2ecc71 !important; }
+    .direction-down { color: #e74c3c !important; }
+
+    .error-box {
+      margin-top: 20px;
+      background: #3d0000;
+      color: #ff6b6b;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      background: #4a0f35;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+    }
+
+    .meta-row span { color: #8899aa; }
+    .meta-row strong { color: #e2e2e2; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Stock Price Predictor</h1>
+    <p class="subtitle">NSE &amp; BSE &nbsp;|&nbsp; India</p>
+
+    <form method="POST">
+      <div class="field">
+        <label>Stock Name or Symbol</label>
+        <input type="text" name="stock_name" placeholder="e.g. Reliance, TCS, Infosys…"
+               value="{{ result.symbol if result else request.form.get('stock_name', '') }}"
+               autocomplete="off" required />
+        {% if result and result.company %}
+        <p class="match-hint">
+          Matched: <strong>{{ result.company }}</strong> ({{ result.symbol }})
+          <span class="score-badge
+            {% if result.match_score >= 70 %}score-good
+            {% elif result.match_score >= 40 %}score-ok
+            {% else %}score-low{% endif %}">
+            {{ result.match_score }}% match
+          </span>
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label>Exchange</label>
+        <div class="exchange-toggle">
+          <input type="radio" name="exchange" id="nse" value="NSE"
+                 {{ 'checked' if request.form.get('exchange', 'NSE') == 'NSE' else '' }}>
+          <label for="nse">NSE</label>
+
+          <input type="radio" name="exchange" id="bse" value="BSE"
+                 {{ 'checked' if request.form.get('exchange') == 'BSE' else '' }}>
+          <label for="bse">BSE</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Target Month &amp; Year</label>
+        <input type="month" name="month_year"
+               value="{{ request.form.get('month_year', '') }}" required />
+      </div>
+
+      <button type="submit" class="submit-btn">Predict Price</button>
+    </form>
+
+    {% if error %}
+    <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+    <div class="results">
+      <div class="meta-row">
+        <span>Stock &nbsp;<strong>{{ result.symbol }} ({{ result.exchange }})</strong></span>
+        <span>Target &nbsp;<strong>{{ result.target }}</strong></span>
+      </div>
+
+      <p class="result-header">Price Overview</p>
+
+      <div class="price-cards">
+        <div class="price-card current">
+          <div class="label">Current Price</div>
+          <div class="value">₹{{ "{:,.2f}".format(result.current_price) }}</div>
+          <div class="tag">Live market data</div>
+        </div>
+
+        <div class="price-card predicted">
+          <div class="label">Predicted Price</div>
+          {% if result.predicted_price %}
+          <div class="value
+            {{ 'direction-up' if result.direction == 'up' else 'direction-down' }}">
+            ₹{{ "{:,.2f}".format(result.predicted_price) }}
+          </div>
+          <div class="tag
+            {{ 'direction-up' if result.direction == 'up' else 'direction-down' }}">
+            {{ '▲ Expected to rise' if result.direction == 'up' else '▼ Expected to fall' }}
+          </div>
+          {% else %}
+          <div class="value" style="color:#8899aa;font-size:1rem;">Not available</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
